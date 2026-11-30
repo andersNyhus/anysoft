@@ -52,15 +52,18 @@ function doPost(e) {
 
       const sh = beerSheet_();
       const vals = sh.getDataRange().getValues();
-      let found = false;
+      let beerRow = 0;
       for (let i = 1; i < vals.length; i++) {
-        if (Number(vals[i][0]) === beer) {
-          sh.getRange(i + 1, 3).setValue(glass);
-          found = true;
-          break;
+        const rowBeer = Number(vals[i][0]);
+        const rowGlass = Number(vals[i][2]);
+        if (rowGlass === glass && rowBeer !== beer) {
+          sh.getRange(i + 1, 3).clearContent();
         }
+        if (rowBeer === beer) beerRow = i + 1;
       }
-      if (!found) {
+      if (beerRow) {
+        sh.getRange(beerRow, 3).setValue(glass);
+      } else {
         sh.appendRow([beer, '', glass]);
       }
       return json_({ ok: true, beer: beer, glass: glass });
