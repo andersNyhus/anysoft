@@ -70,6 +70,12 @@ function doPost(e) {
           sh.appendRow([beer, '', glass]);
         }
         SpreadsheetApp.flush();
+        const savedRows = sh.getDataRange().getValues();
+        const beerSaved = savedRows.some((row, index) => index > 0 && Number(row[0]) === beer && Number(row[2]) === glass);
+        const glassConflict = savedRows.some((row, index) => index > 0 && Number(row[0]) !== beer && Number(row[2]) === glass);
+        if (!beerSaved || glassConflict) {
+          throw new Error('Glassnummeret ble ikke oppdatert entydig i arket');
+        }
         return json_({ ok: true, beer: beer, glass: glass });
       } finally {
         lock.releaseLock();
@@ -150,7 +156,7 @@ function doGet(e) {
       ...row,
       beer: actualBeer,
       glass: answerGlass,
-      name: names[actualBeer] || row.name || `Øl ${actualBeer}`
+      beerName: names[actualBeer] || `Øl ${actualBeer}`
     };
   });
 

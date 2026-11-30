@@ -68,7 +68,6 @@ h1{font-family:"Playfair Display",Georgia,serif;font-weight:900;margin:0;letter-
 .p svg{height:var(--bh,28vh);width:auto;overflow:visible;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
 .p .name{margin-top:1vh;font-weight:800;font-size:clamp(12px,1.35vw,28px);max-width:100%;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.p .cnt{color:var(--muted);font-size:clamp(10px,.95vw,20px);font-variant-numeric:tabular-nums}
 .p.done .name{color:var(--gold)}
 .liquid{transition:transform 2.2s cubic-bezier(.3,.7,.2,1)}
 .bub{animation:rise 3.5s linear infinite}
@@ -83,7 +82,7 @@ footer > :last-child{text-align:left}
 </style>
 </head>
 <body>
-<a class="menu-button" href="jul.html" aria-label="Meny">Meny</a>
+<a class="menu-button" href="jt.html" aria-label="Meny">Meny</a>
 <canvas id="snow"></canvas>
 
 <div class="lights"><svg id="lights" preserveAspectRatio="none" viewBox="0 0 1000 50"></svg></div>
@@ -162,7 +161,6 @@ function bottleSVG(){
     <rect x="21" y="176" width="58" height="62" rx="5" fill="#f4ead6" stroke="var(--gold-soft)" stroke-width="1.5"/>
     <rect x="25" y="180" width="50" height="54" rx="3" fill="none" stroke="#b8964a" stroke-width=".8"/>
     <text class="lbl" x="50" y="205" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="900" font-size="18" fill="#7a1f1f">0</text>
-    <text x="50" y="222" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="8.5" fill="#5a4630" letter-spacing=".5">AV ${CONFIG.ANTALL_OL}</text>
     <path d="M37 22 L63 22 L65 11 L61 6 L39 6 L35 11 Z" fill="var(--gold)" stroke="#8a6a26" stroke-width="1"/>
     <path d="M38 11 L62 11" stroke="#8a6a26" stroke-width="1"/>
   </svg>`;
@@ -199,7 +197,7 @@ function render(rows){
       let p = people.get(k);
       if (!p){
         const el = document.createElement('div'); el.className = 'p';
-        el.innerHTML = bottleSVG() + '<div class="name"></div><div class="cnt"></div>';
+        el.innerHTML = bottleSVG() + '<div class="name"></div>';
         shelf.appendChild(el);
         p = { el }; people.set(k, p);
         // start full, så den renner ned
@@ -207,7 +205,6 @@ function render(rows){
       }
       const a = agg.get(k), n = Math.min(a.beers.size, CONFIG.ANTALL_OL);
       p.el.querySelector('.name').textContent = a.name;
-      p.el.querySelector('.cnt').textContent = n >= CONFIG.ANTALL_OL ? 'Tom flaske! 🎉' : `${CONFIG.ANTALL_OL - n} igjen`;
       p.el.querySelector('.lbl').textContent = n;
       p.el.classList.toggle('done', n >= CONFIG.ANTALL_OL);
       const drop = (BOTTOM - TOP) * (n / CONFIG.ANTALL_OL);

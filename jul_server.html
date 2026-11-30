@@ -24,6 +24,7 @@ html,body{margin:0;height:100%;background:linear-gradient(180deg,#0c1715 0%, #0e
 body{display:flex;align-items:center;justify-content:center;padding:18px}
 main{width:min(480px,100%);background:rgba(20,27,26,.9);border:1px solid var(--line);border-radius:24px;padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.26)}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.topbar-actions{display:flex;align-items:center;gap:8px}
 .topbar h1{margin:0;font-size:clamp(1.5rem,5vw,2.3rem);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
 .menu-link{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:999px;border:1px solid rgba(231,199,108,.45);text-decoration:none;color:var(--text);background:rgba(255,255,255,.02);font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
 .panel{background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
@@ -54,7 +55,9 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
   <main>
     <div class="topbar">
       <h1>Server</h1>
-      <a class="menu-link" href="jul.html">Meny</a>
+      <div class="topbar-actions">
+        <a class="menu-link" href="jt.html">Meny</a>
+      </div>
     </div>
 
     <div class="panel">
@@ -179,11 +182,18 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
         throw new Error(payload && payload.error ? payload.error : 'Klarte ikke registrere');
       }
 
-      beers.forEach((beer) => {
-        if (beer.nr === beerNumber || Number(beer.glass) === selectedGlass) {
-          beer.glass = beer.nr === beerNumber ? selectedGlass : null;
-        }
-      });
+      const verifyResponse = await fetch(`${SCRIPT_URL}?action=beerlist&t=${Date.now()}`, { cache: 'no-store' });
+      const verifyPayload = await verifyResponse.json();
+      const verifiedBeers = Array.isArray(verifyPayload.beers) ? verifyPayload.beers : [];
+      const assignedBeer = verifiedBeers.find((beer) => Number(beer.nr) === beerNumber);
+      const conflictingBeer = verifiedBeers.find((beer) => Number(beer.nr) !== beerNumber && Number(beer.glass) === selectedGlass);
+      if (!assignedBeer || Number(assignedBeer.glass) !== selectedGlass || conflictingBeer) {
+        beers = verifiedBeers;
+        renderGlassList();
+        throw new Error('Google Sheet bekreftet ikke endringen. Kontroller Apps Script-distribusjonen og URL-en.');
+      }
+
+      beers = verifiedBeers;
       beerDialog.close();
       selectedGlass = null;
       renderGlassList();
