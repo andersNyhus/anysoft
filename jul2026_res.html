@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1c1514">
+<title>Juleøltest – Resultater</title>
+<style>
+:root {
+  --bg: #1c1514;
+  --surface: #2a201e;
+  --line: #40302d;
+  --text: #f6ece4;
+  --muted: #b6a397;
+  --accent: #d4ac4f;
+  --accent-ink: #1c1514;
+  --danger: #ff9890;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { padding: 16px; }
+button, a { font: inherit; }
+button { color: inherit; }
+.shell { width: min(100%, 560px); margin: 0 auto; }
+.topbar { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+.nav-link { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); text-decoration: none; font-size: .9rem; font-weight: 700; }
+.nav-link.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.heading { margin: 0; font-size: 1.8rem; line-height: 1.15; }
+.greeting { min-height: 24px; margin: 6px 0 18px; color: var(--muted); }
+.controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; flex: 1; padding: 4px; gap: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.tab, .refresh { min-height: 42px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 750; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+.refresh { flex: 0 0 auto; padding: 0 12px; border: 1px solid var(--line); color: var(--text); }
+.list-caption { margin: 10px 2px; color: var(--muted); font-size: .85rem; }
+.rank-list { display: flex; flex-direction: column; gap: 8px; }
+.result-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 68px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; cursor: pointer; }
+.result-row:active { border-color: var(--accent); }
+.rank { color: var(--accent); font-size: 1.05rem; font-weight: 850; text-align: center; font-variant-numeric: tabular-nums; }
+.beer-name { min-width: 0; font-size: .98rem; font-weight: 750; line-height: 1.25; }
+.result-scores { display: grid; grid-template-columns: repeat(2, 54px); gap: 5px; text-align: right; font-variant-numeric: tabular-nums; }
+.score-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.score-cell span { color: var(--muted); font-size: .66rem; line-height: 1.1; }
+.score-cell strong { font-size: .98rem; }
+.empty, .error { margin: 16px 0; padding: 14px 0; color: var(--muted); }
+.error { color: var(--danger); }
+.updated { min-height: 22px; margin-top: 16px; color: var(--muted); font-size: .78rem; }
+dialog { width: min(100% - 24px, 520px); max-height: min(90dvh, 760px); padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--text); }
+dialog::backdrop { background: rgba(0,0,0,.72); }
+.detail { padding: 16px; }
+.detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.detail-head h2 { margin: 0; font-size: 1.25rem; line-height: 1.25; }
+.close { flex: 0 0 auto; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); cursor: pointer; }
+.detail-image { display: grid; place-items: center; min-height: 190px; max-height: 260px; margin-bottom: 16px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.detail-image img { display: block; max-width: 100%; max-height: 250px; object-fit: contain; padding: 8px; }
+.detail-image .no-image { padding: 20px; color: var(--muted); background: var(--surface); }
+.score-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 18px; }
+.summary-item { padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.summary-item span { display: block; color: var(--muted); font-size: .8rem; }
+.summary-item strong { display: block; margin-top: 3px; color: var(--accent); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.section-title { margin: 18px 0 8px; font-size: 1rem; }
+.category-head, .category-row { display: grid; grid-template-columns: minmax(0, 1fr) 56px 64px; align-items: center; gap: 8px; }
+.category-head { padding: 5px 0; color: var(--muted); font-size: .72rem; }
+.category-row { min-height: 40px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.category-row .value { text-align: right; }
+.meta-list { margin-top: 18px; }
+.meta-row { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.meta-row strong { color: var(--muted); font-weight: 650; }
+.meta-row span { text-align: right; }
+.note { margin: 14px 0 2px; color: var(--muted); font-size: .92rem; }
+@media (max-width: 360px) {
+  body { padding: 12px; }
+  .result-row { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
+  .result-scores { grid-template-columns: repeat(2, 47px); gap: 3px; }
+  .beer-name { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <nav class="topbar" aria-label="Navigasjon">
+    <a class="nav-link" href="jt.html">Meny</a>
+    <a class="nav-link primary" href="jul2026.html">Skjema</a>
+  </nav>
+  <h1 class="heading">Resultater</h1>
+  <p class="greeting" id="greeting"></p>
+  <div class="controls">
+    <div class="tabs" role="tablist" aria-label="Resultatlister">
+      <button class="tab" id="mineTab" type="button" role="tab" aria-selected="true">Mine favoritter</button>
+      <button class="tab" id="overallTab" type="button" role="tab" aria-selected="false">Samlet</button>
+    </div>
+    <button class="refresh" id="refresh" type="button">Oppdater</button>
+  </div>
+  <p class="list-caption" id="listCaption"></p>
+  <section class="rank-list" id="rankList" aria-live="polite"></section>
+  <p class="updated" id="updated" aria-live="polite">Henter resultater …</p>
+</main>
+
+<dialog id="detailDialog" aria-label="Ølinformasjon">
+  <div class="detail" id="detailContent"></div>
+</dialog>
+
+<script>
+const CONFIG = {
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyiD8O0eVQuYBw5e6SKdqFDAQ_Sgi2WvlubYIXv8BYiZYgKoumlojK_wdPojEntVUp-/exec',
+  CATEGORIES: ['Farge', 'Aroma', 'Smak', 'Ettersmak'],
+  WEIGHTS: [1, 1, 2, 1]
+};
+const categoryWeight = CONFIG.WEIGHTS.reduce((sum, weight) => sum + weight, 0);
+const formatter = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const currentUser = (() => {
+  try {
+    const user = JSON.parse(localStorage.getItem('jot_user'));
+    return user && user.id ? user : null;
+  } catch (error) {
+    return null;
+  }
+})();
+let activeList = currentUser ? 'mine' : 'overall';
+let beerResults = new Map();
+let metadataByName = new Map();
+const rankList = document.getElementById('rankList');
+const detailDialog = document.getElementById('detailDialog');
+const detailContent = document.getElementById('detailContent');
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const normalizeName = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const weightedScore = values => values.reduce((sum, value, index) => sum + Number(value) * CONFIG.WEIGHTS[index], 0) / categoryWeight;
+const formatScore = value => Number.isFinite(value) ? formatter.format(value) : '–';
+
+function getStoredUser() {
+  if (!currentUser) return null;
+  return currentUser;
+}
+
+async function fetchResults() {
+  const url = new URL(CONFIG.SCRIPT_URL);
+  url.searchParams.set('action', 'results');
+  url.searchParams.set('t', String(Date.now()));
+  const response = await fetch(url, { cache: 'no-store' });
+  if (!response.ok) throw new Error('Kunne ikke hente resultater');
+  return response.json();
+}
+
+async function fetchCatalog() {
+  try {
+    const response = await fetch('catalog/juleol-2026.json', { cache: 'force-cache' });
+    if (!response.ok) return;
+    const catalog = await response.json();
+    metadataByName = new Map((catalog.beers || []).map(beer => [normalizeName(beer.name), beer]));
+  } catch (error) {
+    metadataByName = new Map();
+  }
+}
+
+function buildBeerResults(data) {
+  const results = new Map();
+  Object.entries(data.names || {}).forEach(([id, name]) => {
+    const beer = Number(id);
+    if (Number.isInteger(beer) && beer > 0) {
+      results.set(beer, { beer, name: String(name || `Øl ${beer}`), responses: new Map() });
+    }
+  });
+
+  (data.rows || []).forEach(row => {
+    const beer = Number(row.beer);
+    if (!Number.isInteger(beer) || beer < 1) return;
+    if (!results.has(beer)) results.set(beer, { beer, name: String(row.beerName || `Øl ${beer}`), responses: new Map() });
+    const scores = Array.isArray(row.s) ? row.s.map(Number) : [];
+    if (scores.length !== CONFIG.CATEGORIES.length || scores.some(value => !Number.isFinite(value) || value < 1 || value > 10)) return;
+    const personId = String(row.id || row.name || `person-${results.get(beer).responses.size}`);
+    results.get(beer).responses.set(personId, { id: personId, name: String(row.name || ''), scores });
+  });
+
+  results.forEach(result => {
+    const responses = Array.from(result.responses.values());
+    const categoryAverages = CONFIG.CATEGORIES.map((category, index) => {
+      const total = responses.reduce((sum, response) => sum + response.scores[index], 0);
+      return responses.length ? total / responses.length : null;
+    });
+    const averageScore = categoryAverages.every(Number.isFinite) ? weightedScore(categoryAverages) : null;
+    result.responsesList = responses;
+    result.averageCategories = categoryAverages;
+    result.averageScore = averageScore;
+    result.votes = responses.length;
+    result.mine = currentUser ? result.responses.get(String(currentUser.id)) || null : null;
+    result.mineScore = result.mine ? weightedScore(result.mine.scores) : null;
+  });
+  return results;
+}
+
+function compareByScore(a, b, field) {
+  return b[field] - a[field] || a.name.localeCompare(b.name, 'nb');
+}
+
+function renderList() {
+  const mineTab = document.getElementById('mineTab');
+  const overallTab = document.getElementById('overallTab');
+  mineTab.setAttribute('aria-selected', String(activeList === 'mine'));
+  overallTab.setAttribute('aria-selected', String(activeList === 'overall'));
+  document.getElementById('greeting').textContent = currentUser ? `Hei, ${currentUser.name || 'deltaker'}` : 'Resultater fra testen';
+
+  const isMine = activeList === 'mine';
+  document.getElementById('listCaption').textContent = isMine
+    ? 'Rangert etter din score. Samlet score viser gjennomsnittet fra alle deltakere.'
+    : 'Rangert etter samlet score fra alle deltakere. Min score er din vurdering.';
+
+  let ranked = Array.from(beerResults.values());
+  if (isMine) {
+    ranked = currentUser ? ranked.filter(item => item.mine).sort((a, b) => compareByScore(a, b, 'mineScore')) : [];
+  } else {
+    ranked = ranked.filter(item => item.votes > 0).sort((a, b) => compareByScore(a, b, 'averageScore'));
+  }
+
+  if (!ranked.length) {
+    rankList.innerHTML = isMine
+      ? `<p class="empty">${currentUser ? 'Du har ikke vurdert noen øl ennå.' : 'Åpne skjemaet og registrer deltakernavnet ditt for å se dine favoritter.'}</p>`
+      : '<p class="empty">Det er ingen registrerte vurderinger ennå.</p>';
+    return;
+  }
+
+  rankList.innerHTML = ranked.map((item, index) => `
+    <button class="result-row" type="button" data-beer="${item.beer}"
+      aria-label="Plass ${index + 1}, ${escapeHtml(item.name)}, min score ${formatScore(item.mineScore)}, samlet score ${formatScore(item.averageScore)}">
+      <span class="rank">${index + 1}</span>
+      <span class="beer-name">${escapeHtml(item.name)}</span>
+      <span class="result-scores">
+        <span class="score-cell"><span>Min</span><strong>${formatScore(item.mineScore)}</strong></span>
+        <span class="score-cell"><span>Samlet</span><strong>${formatScore(item.averageScore)}</strong></span>
+      </span>
+    </button>
+  `).join('');
+  rankList.querySelectorAll('.result-row').forEach(button => {
+    button.addEventListener('click', () => openDetails(Number(button.dataset.beer)));
+  });
+}
+
+function detailMetaRow(label, value) {
+  return `<div class="meta-row"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(value || '–')}</span></div>`;
+}
+
+function formatAbv(value) {
+  if (value === undefined || value === null || value === '') return '–';
+  return `${typeof value === 'number' ? formatter.format(value) : String(value)} %`;
+}
+
+function formatVolume(value) {
+  if (value === undefined || value === null || value === '') return '–';
+  return `${typeof value === 'number' ? new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 2 }).format(value) : value} l`;
+}
+
+function openDetails(beerNumber) {
+  const item = beerResults.get(beerNumber);
+  if (!item) return;
+  const meta = metadataByName.get(normalizeName(item.name)) || {};
+  const imagePath = meta.image ? (String(meta.image).startsWith('catalog/') ? meta.image : `catalog/${meta.image}`) : '';
+  const image = imagePath
+    ? `<img src="${escapeHtml(imagePath)}" alt="${escapeHtml(item.name)}">`
+    : '<div class="no-image">Bilde ikke tilgjengelig</div>';
+  const mineScore = item.mine ? formatScore(item.mineScore) : 'Ikke vurdert';
+  const averageScore = formatScore(item.averageScore);
+  const categories = CONFIG.CATEGORIES.map((category, index) => `
+    <div class="category-row">
+      <span>${escapeHtml(category)}</span>
+      <span class="value">${item.mine ? formatScore(item.mine.scores[index]) : '–'}</span>
+      <span class="value">${formatScore(item.averageCategories[index])}</span>
+    </div>
+  `).join('');
+  const volume = formatVolume(meta.volume);
+  const abv = formatAbv(meta.abv);
+  const metaRows = [
+    detailMetaRow('Produsent', meta.producer),
+    detailMetaRow('Stil', meta.style),
+    detailMetaRow('Alkohol', abv),
+    detailMetaRow('Volum', volume),
+    detailMetaRow('Emballasje', meta.package)
+  ].join('');
+
+  detailContent.innerHTML = `
+    <div class="detail-head">
+      <div><h2>${escapeHtml(item.name)}</h2><p class="list-caption">${item.votes} ${item.votes === 1 ? 'vurdering' : 'vurderinger'}</p></div>
+      <button class="close" type="button" aria-label="Lukk">×</button>
+    </div>
+    <div class="detail-image">${image}</div>
+    <div class="score-summary">
+      <div class="summary-item"><span>Min score</span><strong>${mineScore}</strong></div>
+      <div class="summary-item"><span>Samlet score</span><strong>${averageScore}</strong></div>
+    </div>
+    <h3 class="section-title">Snitt per underkategori</h3>
+    <div class="category-head"><span>Kategori</span><span class="value">Min</span><span class="value">Snitt</span></div>
+    ${categories}
+    <div class="meta-list">${metaRows}</div>
+    ${meta.note ? `<p class="note">${escapeHtml(meta.note)}</p>` : ''}
+  `;
+  detailContent.querySelector('.close').addEventListener('click', () => detailDialog.close());
+  const detailImage = detailContent.querySelector('.detail-image img');
+  if (detailImage) detailImage.addEventListener('error', () => {
+    detailContent.querySelector('.detail-image').innerHTML = '<div class="no-image">Bilde ikke tilgjengelig</div>';
+  }, { once: true });
+  detailDialog.showModal();
+}
+
+async function loadData() {
+  const updated = document.getElementById('updated');
+  const refresh = document.getElementById('refresh');
+  refresh.disabled = true;
+  updated.textContent = 'Henter resultater …';
+  try {
+    const [data] = await Promise.all([fetchResults(), fetchCatalog()]);
+    beerResults = buildBeerResults(data);
+    renderList();
+    updated.textContent = `Oppdatert ${new Date().toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}`;
+  } catch (error) {
+    updated.textContent = 'Kunne ikke hente resultater. Prøv igjen.';
+    rankList.innerHTML = '<p class="error">Kontroller nettforbindelsen og prøv på nytt.</p>';
+  } finally {
+    refresh.disabled = false;
+  }
+}
+
+document.getElementById('mineTab').addEventListener('click', () => { activeList = 'mine'; renderList(); });
+document.getElementById('overallTab').addEventListener('click', () => { activeList = 'overall'; renderList(); });
+document.getElementById('refresh').addEventListener('click', loadData);
+detailDialog.addEventListener('click', event => { if (event.target === detailDialog) detailDialog.close(); });
+loadData();
+</script>
+</body>
+</html>
