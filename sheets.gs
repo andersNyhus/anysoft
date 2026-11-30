@@ -50,23 +50,30 @@ function doPost(e) {
         return json_({ ok: false, error: 'Ugyldige verdier for øl eller glass' });
       }
 
-      const sh = beerSheet_();
-      const vals = sh.getDataRange().getValues();
-      let beerRow = 0;
-      for (let i = 1; i < vals.length; i++) {
-        const rowBeer = Number(vals[i][0]);
-        const rowGlass = Number(vals[i][2]);
-        if (rowGlass === glass && rowBeer !== beer) {
-          sh.getRange(i + 1, 3).clearContent();
+      const lock = LockService.getScriptLock();
+      lock.waitLock(15000);
+      try {
+        const sh = beerSheet_();
+        const vals = sh.getDataRange().getValues();
+        let beerRow = 0;
+        for (let i = 1; i < vals.length; i++) {
+          const rowBeer = Number(vals[i][0]);
+          const rowGlass = Number(vals[i][2]);
+          if (rowGlass === glass && rowBeer !== beer) {
+            sh.getRange(i + 1, 3).clearContent();
+          }
+          if (rowBeer === beer) beerRow = i + 1;
         }
-        if (rowBeer === beer) beerRow = i + 1;
+        if (beerRow) {
+          sh.getRange(beerRow, 3).setValue(glass);
+        } else {
+          sh.appendRow([beer, '', glass]);
+        }
+        SpreadsheetApp.flush();
+        return json_({ ok: true, beer: beer, glass: glass });
+      } finally {
+        lock.releaseLock();
       }
-      if (beerRow) {
-        sh.getRange(beerRow, 3).setValue(glass);
-      } else {
-        sh.appendRow([beer, '', glass]);
-      }
-      return json_({ ok: true, beer: beer, glass: glass });
     }
 
     const beer = Number(d.beer);
