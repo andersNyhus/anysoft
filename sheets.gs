@@ -3,7 +3,7 @@
 
 const SVAR = 'Svar';   // én rad per deltager per øl
 const OL = 'Øl';       // kolonne A: nr, kolonne B: navn, kolonne C: glass
-const ANTALL_OL = 24;
+const ANTALL_OL = 21;
 const VEKTER = [1, 1, 2, 1];   // Farge, Aroma, Smak (dobbelt), Ettersmak
 
 function sheet_(name, header) {

@@ -16,13 +16,13 @@
     }
   ],
   "counts": {
-    "total": 348,
+    "total": 353,
     "vinmonopolet": 300,
     "vinmonopoletMedDetaljer": 300,
-    "butikk": 40,
+    "butikk": 45,
     "alkoholfri": 11,
-    "withImage": 275,
-    "withNotes": 340
+    "withImage": 280,
+    "withNotes": 345
   },
   "beers": [
     {
@@ -42,6 +42,106 @@
       "sourceUrl": "https://www.arendalsbryggeri.no/produkter02/ab-juleol",
       "fetched": true,
       "volume": 0.5,
+      "package": "boks"
+    },
+    {
+      "cid": "b-arendals-bryggeri-1839-juleol",
+      "name": "Arendals 1839 Juleøl",
+      "aliases": ["Arendals 1839 Juleøl"],
+      "producer": "Arendals Bryggeri",
+      "style": "Lyst juleøl",
+      "abv": 4.7,
+      "kind": "butikk",
+      "color": "Lys",
+      "smell": "",
+      "taste": "God, rund smak; lett drikkelig og ikke tung.",
+      "note": "Et godt juleøl med god rund smak som samtidig er lett drikkelig og ikke tung. Lyst øl; 0,33 l flaske.",
+      "image": "images/b-1839-juleol.PNG",
+      "imageUrl": "",
+      "source": "Manuelt lagt inn",
+      "sourceUrl": "",
+      "fetched": true,
+      "volume": 0.33,
+      "package": "flaske"
+    },
+    {
+      "cid": "b-wettre-bryggeri-juleglede",
+      "name": "Wettre Juleglede",
+      "aliases": ["Wettre Juleglede"],
+      "producer": "Wettre Bryggeri",
+      "style": "Vienna lager",
+      "abv": 4.5,
+      "kind": "butikk",
+      "color": "Klar, mørk gyllen / kobberfarget",
+      "smell": "",
+      "taste": "Frisk maltkarakter, balansert bitterhet og en lett sødme i ettersmaken.",
+      "note": "Tidligere årganger var mørkere; nyere utgaver brygges som en lysere, kobberfarget lager. 0,44 l boks.",
+      "image": "images/b-w-juleglede.PNG",
+      "imageUrl": "",
+      "source": "Manuelt lagt inn",
+      "sourceUrl": "",
+      "fetched": true,
+      "volume": 0.44,
+      "package": "boks"
+    },
+    {
+      "cid": "b-amundsen-bryggeri-super-santa",
+      "name": "Amundsen Super Santa",
+      "aliases": ["Amundsen Super Santa"],
+      "producer": "Amundsen Bryggeri",
+      "style": "Choco Shake Stout",
+      "abv": 4.7,
+      "kind": "butikk",
+      "color": "Mørk",
+      "smell": "",
+      "taste": "Kremet munnfølelse med tydelige innslag av sjokolade, vanilje, karamell, kaffe og nøtter.",
+      "note": "Mørk og fyldig Choco Shake Stout med kremet munnfølelse og tydelige innslag av sjokolade, vanilje, karamell, kaffe og nøtter. 0,44 l boks.",
+      "image": "images/b-amundsen-super-santa.avif",
+      "imageUrl": "",
+      "source": "Manuelt lagt inn",
+      "sourceUrl": "",
+      "fetched": true,
+      "volume": 0.44,
+      "package": "boks"
+    },
+    {
+      "cid": "b-lomb-bryggeri-vinternatt",
+      "name": "Lomb Vinternatt",
+      "aliases": ["Lomb Vinternatt"],
+      "producer": "Lomb Bryggeri",
+      "style": "Spesial lager / vintervarmar",
+      "abv": 4.7,
+      "kind": "butikk",
+      "color": "Djup raudfarge",
+      "smell": "",
+      "taste": "Smak av karamell og krydder.",
+      "note": "Ein mørk og krydra vintervarmar – eit fyldig lagerøl tilpassa kalde og mørke vinterkveldar, som høver godt til jul og vinter. 0,5 l flaske.",
+      "image": "images/lomb-vinternatt.PNG",
+      "imageUrl": "",
+      "source": "Manuelt lagt inn",
+      "sourceUrl": "",
+      "fetched": true,
+      "volume": 0.5,
+      "package": "flaske"
+    },
+    {
+      "cid": "b-haandbryggeriet-hoytidsbayer",
+      "name": "Haandbryggeriet Høytidsbayer",
+      "aliases": ["Haandbryggeriet Høytidsbayer", "Haand Høytidsbayer"],
+      "producer": "Haandbryggeriet",
+      "style": "Bayer",
+      "abv": 4.7,
+      "kind": "butikk",
+      "color": "",
+      "smell": "",
+      "taste": "Maltsødme som balanserer salt og skjærer gjennom fett, med nok fylde til kraftig julemat.",
+      "note": "Laget for matgleden i juletiden: maltsødmen balanserer saltet i ribben og skjærer igjennom fettet, og ølet har nok fylde til rakfisk og røkt pinnekjøtt. Passer også til å smakssette sjy og saus til juleribben. 0,44 l boks.",
+      "image": "images/HB-Hoytidsbayer.PNG",
+      "imageUrl": "",
+      "source": "Manuelt lagt inn",
+      "sourceUrl": "",
+      "fetched": true,
+      "volume": 0.44,
       "package": "boks"
     },
     {
@@ -164,6 +264,7 @@
     {
       "cid": "b-ringnes-dahls-dahls-juleol",
       "name": "Dahls Juleøl",
+      "aliases": ["Dahls Juleøl"],
       "producer": "Ringnes (Dahls)",
       "style": "",
       "abv": 4.5,
@@ -184,6 +285,7 @@
     {
       "cid": "b-ringnes-e-c-dahls-e-c-dahls-hovmesteren-juleol",
       "name": "E.C. Dahls Hovmesteren Juleøl",
+      "aliases": ["EC Dahls Hovmesteren"],
       "producer": "Ringnes (E.C. Dahls)",
       "style": "Mørkt belgisk-inspirert juleøl",
       "abv": 4.6,
@@ -241,6 +343,7 @@
     {
       "cid": "b-ringnes-frydenlund-frydenlund-juleol",
       "name": "Frydenlund Juleøl",
+      "aliases": ["Frydenlund Juleøl"],
       "producer": "Ringnes (Frydenlund)",
       "style": "Bayer/Mørk Lager",
       "abv": 4.5,
@@ -260,6 +363,7 @@
     {
       "cid": "b-grans-bryggeri-grans-juleol",
       "name": "Grans Juleøl",
+      "aliases": ["Grans Juleøl"],
       "producer": "Grans Bryggeri",
       "style": "",
       "abv": 4.7,
@@ -279,6 +383,7 @@
     {
       "cid": "b-hansa-borg-bryggerier-hansa-julebrygg",
       "name": "Hansa Julebrygg",
+      "aliases": ["Hansa Julebrygg Ekstra Vellagret"],
       "producer": "Hansa Borg Bryggerier",
       "style": "vellagret lager",
       "abv": 4.7,
@@ -336,6 +441,7 @@
     {
       "cid": "b-kinn-bryggeri-julefred",
       "name": "Julefred",
+      "aliases": ["Kinn Julefred"],
       "producer": "Kinn Bryggeri",
       "style": "Skotsk øl",
       "abv": 4.7,
@@ -355,6 +461,7 @@
     {
       "cid": "b-7-fjell-bryggeri-julekos",
       "name": "Julekos",
+      "aliases": ["7 Fjell Julekos"],
       "producer": "7 Fjell Bryggeri",
       "style": "Mørk lager",
       "abv": 4.7,
@@ -450,6 +557,7 @@
     {
       "cid": "b-grans-bryggeri-lade-gaards-juleol",
       "name": "Lade Gaards Juleøl",
+      "aliases": ["Ladegaards Brygghus Juleøl"],
       "producer": "Grans Bryggeri",
       "style": "",
       "abv": 4.7,
@@ -548,6 +656,7 @@
     {
       "cid": "b-macks-olbryggeri-mack-vellagret-juleol",
       "name": "Mack Vellagret Juleøl",
+      "aliases": ["Mack Juleøl Vellagret"],
       "producer": "Macks Ølbryggeri",
       "style": "Juleøl",
       "abv": 4.5,
@@ -706,6 +815,7 @@
     {
       "cid": "b-ringnes-ringnes-juleol",
       "name": "Ringnes Juleøl",
+      "aliases": ["Ringnes Juleøl"],
       "producer": "Ringnes",
       "style": "Bayer/Mørk Lager",
       "abv": 4.6,
@@ -746,6 +856,7 @@
     {
       "cid": "b-hogna-brygg-rudolf",
       "name": "Rudolf",
+      "aliases": ["Hognabrygg Rudolf Brown Ale"],
       "producer": "Hogna Brygg",
       "style": "Brown ale",
       "abv": 4.7,
@@ -766,6 +877,7 @@
     {
       "cid": "b-rygr-brygghus-rygr-juleol",
       "name": "RYGR JuleØl",
+      "aliases": ["Rygr Juleøl"],
       "producer": "Rygr Brygghus",
       "style": "",
       "abv": 4.7,
@@ -804,6 +916,7 @@
     {
       "cid": "b-ringnes-schous-schous-juleol",
       "name": "Schous Juleøl",
+      "aliases": ["Schous Juleøl"],
       "producer": "Ringnes (Schous)",
       "style": "",
       "abv": 4.5,
@@ -843,6 +956,7 @@
     {
       "cid": "b-ringnes-tuborg-tuborg-juleol",
       "name": "Tuborg Juleøl",
+      "aliases": ["Tuborg Juleøl"],
       "producer": "Ringnes (Tuborg)",
       "style": "Bayer/Mørk Lager",
       "abv": 4.5,
@@ -921,6 +1035,7 @@
     {
       "cid": "b-aass-bryggeri-aass-bryggerimesterens-juleol",
       "name": "Aass Bryggerimesterens Juleøl",
+      "aliases": ["Aass Bryggmesterens Juleøl"],
       "producer": "Aass Bryggeri",
       "style": "Mørk Ale",
       "abv": 4.7,
@@ -940,6 +1055,7 @@
     {
       "cid": "b-aass-bryggeri-aass-juleol",
       "name": "Aass Juleøl",
+      "aliases": ["Aass Juleøl"],
       "producer": "Aass Bryggeri",
       "style": "Mørk lager",
       "abv": 4.7,

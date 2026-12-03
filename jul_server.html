@@ -78,6 +78,7 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
 
   <script>
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyiD8O0eVQuYBw5e6SKdqFDAQ_Sgi2WvlubYIXv8BYiZYgKoumlojK_wdPojEntVUp-/exec';
+  const ANTALL_OL = 21;
   const glassListEl = document.getElementById('glassList');
   const beerListEl = document.getElementById('beerList');
   const beerDialog = document.getElementById('beerDialog');
@@ -117,7 +118,7 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
 
   function renderGlassList() {
     glassListEl.innerHTML = '';
-    for (let glass = 1; glass <= 24; glass++) {
+    for (let glass = 1; glass <= ANTALL_OL; glass++) {
       const beer = beers.find((item) => Number(item.glass) === glass);
       const button = document.createElement('button');
       button.type = 'button';

@@ -116,7 +116,7 @@ main{display:flex;height:100vh;padding:26px 26px 22px;gap:22px}
   <script>
   const CONFIG = {
     SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyiD8O0eVQuYBw5e6SKdqFDAQ_Sgi2WvlubYIXv8BYiZYgKoumlojK_wdPojEntVUp-/exec',
-    ANTALL_OL: 24,
+    ANTALL_OL: 21,
     KATEGORIER: ['Farge', 'Aroma', 'Smak', 'Ettersmak']
   };
 
@@ -138,34 +138,33 @@ main{display:flex;height:100vh;padding:26px 26px 22px;gap:22px}
   }
 
   function getBeerMeta(name) {
-    const key = normalizeBeerName(name).toLowerCase();
+    const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const key = norm(normalizeBeerName(name));
     const map = {
-      'høkunatt julebock': { producer: 'Rygr Brygghus', style: 'Julebock', abv: '4,7 %', image: 'catalog/images/b-rygr-brygghus-hokunatt-julebock.png' },
-      'e.c. dahls hovmesteren juleøl': { producer: 'Ringnes (E.C. Dahls)', style: 'Mørkt belgisk-inspirert juleøl', abv: '4,6 %', image: 'catalog/images/b-ringnes-e-c-dahls-e-c-dahls-hovmesteren-juleol.png' },
-      'mack alkoholfri juleøl': { producer: 'Macks Ølbryggeri', style: 'Juleøl', abv: '0,5 %', image: 'catalog/images/b-macks-olbryggeri-mack-alkoholfri-juleol.png' },
-      'nova 6.0': { producer: 'Monkey Brew', style: 'NEIPA', abv: '4,7 %', image: 'catalog/images/b-monkey-brew-nova-6-0.jpg' },
-      'frydenlund juleøl': { producer: 'Ringnes (Frydenlund)', style: 'Bayer/Mørk lager', abv: '4,5 %', image: 'catalog/images/b-ringnes-frydenlund-frydenlund-juleol.png' },
-      'munkholm juleøl': { producer: 'Ringnes (Munkholm)', style: 'Juleøl', abv: '4,7 %', image: 'catalog/images/b-ringnes-munkholm-munkholm-juleol.png' },
-      'tuftkall': { producer: 'Bryggeriet Frøya', style: 'Juleøl, mørk lager', abv: '4,7 %', image: 'catalog/images/b-bryggeriet-froya-tuftkall.jpg' },
-      'nordlands juleøl': { producer: 'Ringnes (Nordlands)', style: 'Bayer/Mørk lager', abv: '4,5 %', image: 'catalog/images/b-ringnes-nordlands-nordlands-juleol.png' },
-      'lucky jack black xmas ipa': { producer: 'Lervig', style: 'Black IPA', abv: '4,7 %', image: 'catalog/images/b-lervig-lucky-jack-black-xmas-ipa.png' },
-      'mer jul enn jesus': { producer: '7 Fjell Bryggeri', style: 'Mørk ale', abv: '4,7 %', image: 'catalog/images/b-7-fjell-bryggeri-mer-jul-enn-jesus.png' },
-      'aass juleøl': { producer: 'Aass Bryggeri', style: 'Mørk lager', abv: '4,7 %', image: 'catalog/images/b-aass-bryggeri-aass-juleol.png' },
-      'julefred': { producer: 'Kinn Bryggeri', style: 'Skotsk øl', abv: '4,7 %', image: 'catalog/images/b-kinn-bryggeri-julefred.png' },
-      'nordstjerna': { producer: 'Hogna Brygg', style: 'Juleøl', abv: '4,7 %', image: 'catalog/images/b-hogna-brygg-nordstjerna.png' },
-      'e.c. dahls lille bjørn juleøl': { producer: 'Ringnes (E.C. Dahls)', style: 'Belgisk dubbel-inspirert (session)', abv: '4,6 %', image: 'catalog/images/b-ringnes-e-c-dahls-e-c-dahls-lille-bjorn-juleol.png' },
-      'cb juleøl': { producer: 'Hansa Borg Bryggerier', style: 'Undergjæret øl', abv: '4,7 %', image: 'catalog/images/b-hansa-borg-bryggerier-cb-juleol.jpg' },
-      'no worries driving home for christmas': { producer: 'Lervig', style: 'Alkoholfri juleale', abv: '0,5 %', image: 'catalog/images/b-lervig-no-worries-driving-home-for-christmas.png' },
+      'haandbryggeriet høytidsbayer': { producer: 'Haandbryggeriet', style: 'Bayer', abv: '4,7 %', image: 'catalog/images/HB-Hoytidsbayer.PNG' },
+      'lomb vinternatt': { producer: 'Lomb Bryggeri', style: 'Spesial lager / vintervarmar', abv: '4,7 %', image: 'catalog/images/lomb-vinternatt.PNG' },
+      'amundsen super santa': { producer: 'Amundsen Bryggeri', style: 'Choco Shake Stout', abv: '4,7 %', image: 'catalog/images/b-amundsen-super-santa.avif' },
+      'wettre juleglede': { producer: 'Wettre Bryggeri', style: 'Vienna lager', abv: '4,5 %', image: 'catalog/images/b-w-juleglede.PNG' },
+      'ladegaards brygghus juleøl': { producer: 'Grans Bryggeri (Lade Gaard)', style: 'Juleøl', abv: '4,7 %', image: 'catalog/images/b-grans-bryggeri-lade-gaards-juleol.png' },
+      'ec dahls hovmesteren': { producer: 'Ringnes (E.C. Dahls)', style: 'Mørkt belgisk-inspirert juleøl', abv: '4,6 %', image: 'catalog/images/b-ringnes-e-c-dahls-e-c-dahls-hovmesteren-juleol.png' },
+      'mack juleøl vellagret': { producer: 'Macks Ølbryggeri', style: 'Juleøl', abv: '4,5 %', image: 'catalog/images/b-macks-olbryggeri-mack-vellagret-juleol.png' },
+      'rygr juleøl': { producer: 'Rygr Brygghus', style: 'Juleøl', abv: '4,7 %', image: 'catalog/images/b-rygr-brygghus-rygr-juleol.png' },
       'grans juleøl': { producer: 'Grans Bryggeri', style: 'Juleøl', abv: '4,7 %', image: 'catalog/images/b-grans-bryggeri-grans-juleol.png' },
-      'aass bryggerimesterens juleøl': { producer: 'Aass Bryggeri', style: 'Mørk Ale', abv: '4,7 %', image: 'catalog/images/b-aass-bryggeri-aass-bryggerimesterens-juleol.png' },
-      'mack juleøl 4,5 %': { producer: 'Macks Ølbryggeri', style: 'Juleøl', abv: '4,5 %', image: 'catalog/images/b-macks-olbryggeri-mack-juleol-4-5.png' },
-      'tys jol': { producer: 'Bryggeriet Frøya', style: 'Brown Ale', abv: '4,7 %', image: 'catalog/images/b-bryggeriet-froya-tys-jol.jpg' },
-      'mack vellagret juleøl': { producer: 'Macks Ølbryggeri', style: 'Juleøl', abv: '4,5 %', image: 'catalog/images/b-macks-olbryggeri-mack-vellagret-juleol.png' },
-      'uten juleøl': { producer: 'Aass Bryggeri', style: 'Mørk lager', abv: '0,5 %', image: 'catalog/images/b-aass-bryggeri-uten-juleol.png' },
-      'julestjerne': { producer: '7 Fjell Bryggeri', style: 'Lyst belgiskinspirert juleøl', abv: '4,7 %', image: 'catalog/images/b-7-fjell-bryggeri-julestjerne.png' },
-      'brukbar-jolagåva': { producer: 'Voss Fellesbryggeri', style: 'Jolaøl med kveik', abv: '4,7 %', image: 'catalog/images/b-voss-fellesbryggeri-brukbar-jolagaava.png' }
+      'kinn julefred': { producer: 'Kinn Bryggeri', style: 'Skotsk øl', abv: '4,7 %', image: 'catalog/images/b-kinn-bryggeri-julefred.png' },
+      'schous juleøl': { producer: 'Ringnes (Schous)', style: 'Juleøl', abv: '4,5 %', image: 'catalog/images/b-ringnes-schous-schous-juleol.png' },
+      'arendals 1839 juleøl': { producer: 'Arendals Bryggeri', style: 'Lyst juleøl', abv: '4,7 %', image: 'catalog/images/b-1839-juleol.PNG' },
+      'ringnes juleøl': { producer: 'Ringnes', style: 'Bayer/Mørk lager', abv: '4,6 %', image: 'catalog/images/b-ringnes-ringnes-juleol.png' },
+      'tuborg juleøl': { producer: 'Ringnes (Tuborg)', style: 'Bayer/Mørk lager', abv: '4,5 %', image: 'catalog/images/b-ringnes-tuborg-tuborg-juleol.png' },
+      'aass bryggmesterens juleøl': { producer: 'Aass Bryggeri', style: 'Mørk ale', abv: '4,7 %', image: 'catalog/images/b-aass-bryggeri-aass-bryggerimesterens-juleol.png' },
+      'frydenlund juleøl': { producer: 'Ringnes (Frydenlund)', style: 'Bayer/Mørk lager', abv: '4,5 %', image: 'catalog/images/b-ringnes-frydenlund-frydenlund-juleol.png' },
+      'hognabrygg rudolf brown ale': { producer: 'Hogna Brygg', style: 'Brown ale', abv: '4,7 %', image: 'catalog/images/b-hogna-brygg-rudolf.png' },
+      'aass juleøl': { producer: 'Aass Bryggeri', style: 'Mørk lager', abv: '4,7 %', image: 'catalog/images/b-aass-bryggeri-aass-juleol.png' },
+      'dahls juleøl': { producer: 'Ringnes (Dahls)', style: 'Juleøl', abv: '4,5 %', image: 'catalog/images/b-ringnes-dahls-dahls-juleol.png' },
+      '7 fjell julekos': { producer: '7 Fjell Bryggeri', style: 'Mørk lager', abv: '4,7 %', image: 'catalog/images/b-7-fjell-bryggeri-julekos.png' },
+      'hansa julebrygg ekstra vellagret': { producer: 'Hansa Borg Bryggerier', style: 'Vellagret lager', abv: '4,7 %', image: 'catalog/images/b-hansa-borg-bryggerier-hansa-julebrygg.jpg' }
     };
-    return map[key] || { producer: 'Kandidatt', style: 'Juleøl', abv: '-', image: '' };
+    const hit = Object.keys(map).find(k => norm(k) === key);
+    return hit ? map[hit] : { producer: 'Kandidat', style: 'Juleøl', abv: '-', image: '' };
   }
 
   function buildRanking(rows, namesMap, glassMap = {}) {

@@ -146,7 +146,10 @@ async function fetchCatalog() {
     const response = await fetch('catalog/juleol-2026.json', { cache: 'force-cache' });
     if (!response.ok) return;
     const catalog = await response.json();
-    metadataByName = new Map((catalog.beers || []).map(beer => [normalizeName(beer.name), beer]));
+    const beers = catalog.beers || [];
+    metadataByName = new Map(beers.map(beer => [normalizeName(beer.name), beer]));
+    // Aliaser = navnene slik de står i Google Sheet; de vinner over like navn (f.eks. Vinmonopol-varianter).
+    beers.forEach(beer => (beer.aliases || []).forEach(alias => metadataByName.set(normalizeName(alias), beer)));
   } catch (error) {
     metadataByName = new Map();
   }

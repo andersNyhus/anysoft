@@ -1,0 +1,21 @@
+1	Ladegaards Brygghus Juleøl
+2	EC Dahls Hovmesteren
+3	Wettre Juleglede
+4	Mack Juleøl Vellagret
+5	Rygr Juleøl
+6	Grans Juleøl
+7	Amundsen Super Santa
+8	Kinn Julefred
+9	Schous Juleøl
+10	Arendals 1839 Juleøl
+11	Ringnes Juleøl
+12	Tuborg Juleøl
+13	Aass Bryggmesterens Juleøl
+14	Frydenlund Juleøl
+15	Lomb Vinternatt
+16	Hognabrygg Rudolf Brown Ale
+17	Haandbryggeriet Høytidsbayer
+18	Aass Juleøl
+19	Dahls Juleøl
+20	7 Fjell Julekos
+21 	Hansa Julebrygg Ekstra Vellagret

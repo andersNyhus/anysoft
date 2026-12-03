@@ -1,0 +1,23 @@
+[
+  { "nr": 1, "name": "Ladegaards Brygghus Juleøl", "cid": "b-grans-bryggeri-lade-gaards-juleol" },
+  { "nr": 2, "name": "EC Dahls Hovmesteren", "cid": "b-ringnes-e-c-dahls-e-c-dahls-hovmesteren-juleol" },
+  { "nr": 3, "name": "Wettre Juleglede", "cid": "b-wettre-bryggeri-juleglede" },
+  { "nr": 4, "name": "Mack Juleøl Vellagret", "cid": "b-macks-olbryggeri-mack-vellagret-juleol" },
+  { "nr": 5, "name": "Rygr Juleøl", "cid": "b-rygr-brygghus-rygr-juleol" },
+  { "nr": 6, "name": "Grans Juleøl", "cid": "b-grans-bryggeri-grans-juleol" },
+  { "nr": 7, "name": "Amundsen Super Santa", "cid": "b-amundsen-bryggeri-super-santa" },
+  { "nr": 8, "name": "Kinn Julefred", "cid": "b-kinn-bryggeri-julefred" },
+  { "nr": 9, "name": "Schous Juleøl", "cid": "b-ringnes-schous-schous-juleol" },
+  { "nr": 10, "name": "Arendals 1839 Juleøl", "cid": "b-arendals-bryggeri-1839-juleol" },
+  { "nr": 11, "name": "Ringnes Juleøl", "cid": "b-ringnes-ringnes-juleol" },
+  { "nr": 12, "name": "Tuborg Juleøl", "cid": "b-ringnes-tuborg-tuborg-juleol" },
+  { "nr": 13, "name": "Aass Bryggmesterens Juleøl", "cid": "b-aass-bryggeri-aass-bryggerimesterens-juleol" },
+  { "nr": 14, "name": "Frydenlund Juleøl", "cid": "b-ringnes-frydenlund-frydenlund-juleol" },
+  { "nr": 15, "name": "Lomb Vinternatt", "cid": "b-lomb-bryggeri-vinternatt" },
+  { "nr": 16, "name": "Hognabrygg Rudolf Brown Ale", "cid": "b-hogna-brygg-rudolf" },
+  { "nr": 17, "name": "Haandbryggeriet Høytidsbayer", "cid": "b-haandbryggeriet-hoytidsbayer" },
+  { "nr": 18, "name": "Aass Juleøl", "cid": "b-aass-bryggeri-aass-juleol" },
+  { "nr": 19, "name": "Dahls Juleøl", "cid": "b-ringnes-dahls-dahls-juleol" },
+  { "nr": 20, "name": "7 Fjell Julekos", "cid": "b-7-fjell-bryggeri-julekos" },
+  { "nr": 21, "name": "Hansa Julebrygg Ekstra Vellagret", "cid": "b-hansa-borg-bryggerier-hansa-julebrygg" }
+]

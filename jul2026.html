@@ -79,40 +79,44 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px}
 // ======= INNSTILLINGER =======
 const CONFIG = {
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyiD8O0eVQuYBw5e6SKdqFDAQ_Sgi2WvlubYIXv8BYiZYgKoumlojK_wdPojEntVUp-/exec',            // Lim inn URL-en til Google Apps Script-web-appen her. Tom = demomodus.
-  ANTALL_OL: 24,
+  ANTALL_OL: 21,
   KATEGORIER: ['Farge', 'Aroma', 'Smak', 'Ettersmak'],
   VEKTER:     [1, 1, 2, 1],  // Smak teller dobbelt
-  KANDIDATER: [],  // Kandidater leses fra Google Sheet via api('results').names, ikke fra en lokal liste.
+  // Kandidater leses fra Google Sheet via api('results').names. Denne lista (= kandidater.txt) brukes kun som reserve/demo.
+  KANDIDATER: [
+    'Ladegaards Brygghus Juleøl', 'EC Dahls Hovmesteren', 'Wettre Juleglede', 'Mack Juleøl Vellagret', 'Rygr Juleøl',
+    'Grans Juleøl', 'Amundsen Super Santa', 'Kinn Julefred', 'Schous Juleøl', 'Arendals 1839 Juleøl',
+    'Ringnes Juleøl', 'Tuborg Juleøl', 'Aass Bryggmesterens Juleøl', 'Frydenlund Juleøl', 'Lomb Vinternatt',
+    'Hognabrygg Rudolf Brown Ale', 'Haandbryggeriet Høytidsbayer', 'Aass Juleøl', 'Dahls Juleøl', '7 Fjell Julekos',
+    'Hansa Julebrygg Ekstra Vellagret'
+  ],
 };
 // =============================
 
 const $ = s => document.querySelector(s);
 const DEMO = !CONFIG.SCRIPT_URL;
 const CANDIDATE_METADATA = {
-  'høkunatt julebock': { name: 'Høkunatt Julebock', producer: 'Rygr Brygghus', style: 'Julebock', abv: '4,7 %', volume: '0,33 l', package: 'boks', image: 'catalog/images/b-rygr-brygghus-hokunatt-julebock.png', note: '2026-utgaven, brygget på norsk malt; passer til tradisjonell julemat.' },
-  'e.c. dahls hovmesteren juleøl': { name: 'E.C. Dahls Hovmesteren Juleøl', producer: 'Ringnes (E.C. Dahls)', style: 'Mørkt belgisk-inspirert juleøl', abv: '4,6 %', volume: '0,75 l', package: 'flaske', image: 'catalog/images/b-ringnes-e-c-dahls-e-c-dahls-hovmesteren-juleol.png', note: 'Brygget med kakaonibs, sviskejuice, appelsinskall og kanel; selges på 0,75 l flaske.' },
-  'mack alkoholfri juleøl': { name: 'Mack Alkoholfri Juleøl', producer: 'Macks Ølbryggeri', style: 'Juleøl', abv: '0,5 %', volume: '0,33 l', package: 'boks', image: 'catalog/images/b-macks-olbryggeri-mack-alkoholfri-juleol.png', note: 'Alkoholfri versjon av Macks klassiske juleøl; server ved 2–6 °C til aperitiff, ost og julemat.' },
-  'nova 6.0': { name: 'Nova 6.0', producer: 'Monkey Brew', style: 'NEIPA', abv: '4,7 %', volume: '0,33 l', package: 'boks', image: 'catalog/images/b-monkey-brew-nova-6-0.jpg', note: 'Bryggeriets årlige jule-NEIPA (sesong: jul); boks.' },
-  'frydenlund juleøl': { name: 'Frydenlund Juleøl', producer: 'Ringnes (Frydenlund)', style: 'Bayer/Mørk lager', abv: '4,5 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-ringnes-frydenlund-frydenlund-juleol.png', note: 'Brygget med lakris; passer til ribbe, pinnekjøtt, kalkun og lutefisk, eller nøtter og rosiner.' },
-  'munkholm juleøl': { name: 'Munkholm Juleøl', producer: 'Ringnes (Munkholm)', style: 'Juleøl', abv: '4,7 %', volume: '0,33 l', package: 'boks', image: 'catalog/images/b-ringnes-munkholm-munkholm-juleol.png', note: 'Laget med avbrutt gjæring; serveres ved 3–6 °C til julemat og småkaker.' },
-  'tuftkall': { name: 'Tuftkall', producer: 'Bryggeriet Frøya', style: 'Juleøl, mørk lager', abv: '4,7 %', volume: '0,33 l', package: 'flaske', image: 'catalog/images/b-bryggeriet-froya-tuftkall.jpg', note: 'Klassisk undergjæret juleøl til julematen; allergener: sitrus og bygg.' },
-  'nordlands juleøl': { name: 'Nordlands Juleøl', producer: 'Ringnes (Nordlands)', style: 'Bayer/Mørk lager', abv: '4,5 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-ringnes-nordlands-nordlands-juleol.png', note: 'Til ribbe, pinnekjøtt, lutefisk og torsk, eller julekaker, sjokolade og nøtter.' },
-  'lucky jack black xmas ipa': { name: 'Lucky Jack Black Xmas IPA', producer: 'Lervig', style: 'Black IPA', abv: '4,7 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-lervig-lucky-jack-black-xmas-ipa.png', note: 'Julevariant av Lucky Jack; vegansk og glutenfri, 50 cl boks.' },
-  'mer jul enn jesus': { name: 'Mer Jul Enn Jesus', producer: '7 Fjell Bryggeri', style: 'Mørk ale', abv: '4,7 %', volume: '0,33 l', package: 'flaske', image: 'catalog/images/b-7-fjell-bryggeri-mer-jul-enn-jesus.png', note: 'Tenkt til eller i stedet for dessert; inneholder laktose og havre.' },
-  'aass juleøl': { name: 'Aass Juleøl', producer: 'Aass Bryggeri', style: 'Mørk lager', abv: '4,7 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-aass-bryggeri-aass-juleol.png', note: 'Vann, byggmalt og humle; server ved ca. 9 °C til kraftige, tunge retter.' },
-  'julefred': { name: 'Julefred', producer: 'Kinn Bryggeri', style: 'Skotsk øl', abv: '4,7 %', volume: '0,75 l', package: 'flaske', image: 'catalog/images/b-kinn-bryggeri-julefred.png', note: 'Dagligvareversjonen med grønn etikett, laget til pinnekjøtt; passer også til ribbe.' },
-  'nordstjerna': { name: 'Nordstjerna', producer: 'Hogna Brygg', style: 'Juleøl', abv: '4,7 %', volume: '0,44 l', package: 'boks', image: 'catalog/images/b-hogna-brygg-nordstjerna.png', note: 'Laget for både tradisjonell og moderne julemat; med norsk havre.' },
-  'e.c. dahls lille bjørn juleøl': { name: 'E.C. Dahls Lille Bjørn Juleøl', producer: 'Ringnes (E.C. Dahls)', style: 'Belgisk dubbel-inspirert (session)', abv: '4,6 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-ringnes-e-c-dahls-e-c-dahls-lille-bjorn-juleol.png', note: 'Krydret med koriander, fennikel, karve, stjerneanis og appelsinskall; til pinnekjøtt og ribbe.' },
-  'cb juleøl': { name: 'CB Juleøl', producer: 'Hansa Borg Bryggerier', style: 'undergjæret øl', abv: '4,7 %', volume: '0,33 l', package: 'flaske', image: 'catalog/images/b-hansa-borg-bryggerier-cb-juleol.jpg', note: 'Serveres ved 6–10 °C; til lam, svin og fisk, særlig røkelaks.' },
-  'no worries driving home for christmas': { name: 'No Worries Driving Home for Christmas', producer: 'Lervig', style: 'Alkoholfri juleale', abv: '0,5 %', volume: '0,33 l', package: 'boks', image: 'catalog/images/b-lervig-no-worries-driving-home-for-christmas.png', note: 'Brygget med hvete og kanel; vegansk, 33 cl boks.' },
+  'haandbryggeriet høytidsbayer': { name: 'Haandbryggeriet Høytidsbayer', producer: 'Haandbryggeriet', style: 'Bayer', abv: '4,7 %', volume: '0,44 l', package: 'boks', image: 'catalog/images/HB-Hoytidsbayer.PNG', note: 'Laget for matgleden i juletiden: maltsødmen balanserer saltet i ribben og skjærer gjennom fettet, med nok fylde til rakfisk og røkt pinnekjøtt.' },
+  'lomb vinternatt': { name: 'Lomb Vinternatt', producer: 'Lomb Bryggeri', style: 'Spesial lager / vintervarmar', abv: '4,7 %', volume: '0,5 l', package: 'flaske', image: 'catalog/images/lomb-vinternatt.PNG', note: 'Ein mørk og krydra vintervarmar med djup raudfarge og smak av karamell og krydder; høver godt til jul og vinter.' },
+  'amundsen super santa': { name: 'Amundsen Super Santa', producer: 'Amundsen Bryggeri', style: 'Choco Shake Stout', abv: '4,7 %', volume: '0,44 l', package: 'boks', image: 'catalog/images/b-amundsen-super-santa.avif', note: 'Mørk og fyldig stout med kremet munnfølelse og tydelige innslag av sjokolade, vanilje, karamell, kaffe og nøtter.' },
+  'wettre juleglede': { name: 'Wettre Juleglede', producer: 'Wettre Bryggeri', style: 'Vienna lager', abv: '4,5 %', volume: '0,44 l', package: 'boks', image: 'catalog/images/b-w-juleglede.PNG', note: 'Klar, mørk gyllen farge med frisk maltkarakter, balansert bitterhet og en lett sødme i ettersmaken.' },
+  'ladegaards brygghus juleøl': { name: 'Ladegaards Brygghus Juleøl', producer: 'Grans Bryggeri (Lade Gaard)', style: 'Juleøl', abv: '4,7 %', volume: '0,33 l', package: 'flaske', image: 'catalog/images/b-grans-bryggeri-lade-gaards-juleol.png', note: 'Münchener-, karamell- og sjokolademalt med Saaz-humle; til julemat, gryter, kraftig ost og mørk sjokolade.' },
+  'ec dahls hovmesteren': { name: 'EC Dahls Hovmesteren', producer: 'Ringnes (E.C. Dahls)', style: 'Mørkt belgisk-inspirert juleøl', abv: '4,6 %', volume: '0,75 l', package: 'flaske', image: 'catalog/images/b-ringnes-e-c-dahls-e-c-dahls-hovmesteren-juleol.png', note: 'Brygget med kakaonibs, sviskejuice, appelsinskall og kanel; selges på 0,75 l flaske.' },
+  'mack juleøl vellagret': { name: 'Mack Juleøl Vellagret', producer: 'Macks Ølbryggeri', style: 'Juleøl', abv: '4,5 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-macks-olbryggeri-mack-vellagret-juleol.png', note: 'Ekstra lang lagring; server ved 6–8 °C til pinnekjøtt, ribbe, lam, svin og koldtbord.' },
+  'rygr juleøl': { name: 'Rygr Juleøl', producer: 'Rygr Brygghus', style: 'Juleøl', abv: '4,7 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-rygr-brygghus-rygr-juleol.png', note: 'Klassisk norsk juleøl laget med råvarer fra lokale jærske leverandører.' },
   'grans juleøl': { name: 'Grans Juleøl', producer: 'Grans Bryggeri', style: 'Juleøl', abv: '4,7 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-grans-bryggeri-grans-juleol.png', note: 'Lett humlet og krydret med granskudd; server ved 4–8 °C til vilt, gryter, sjokolade, nøtter og ost.' },
-  'aass bryggerimesterens juleøl': { name: 'Aass Bryggerimesterens Juleøl', producer: 'Aass Bryggeri', style: 'Mørk Ale', abv: '4,7 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-aass-bryggeri-aass-bryggerimesterens-juleol.png', note: 'Med havremalt, melasse, appelsin, vanilje og kanel; server ved ca. 9 °C til kraftig mat.' },
-  'mack juleøl 4,5 %': { name: 'Mack Juleøl 4,5 %', producer: 'Macks Ølbryggeri', style: 'Juleøl', abv: '4,5 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-macks-olbryggeri-mack-juleol-4-5.png', note: 'Vann, byggmalt og humle; server ved 4–6 °C til koldtbord, lam og svin.' },
-  'tys jol': { name: 'Tys Jol', producer: 'Bryggeriet Frøya', style: 'Brown Ale', abv: '4,7 %', volume: '0,33 l', package: 'flaske', image: 'catalog/images/b-bryggeriet-froya-tys-jol.jpg', note: 'Foreslås til lutefisk med bacon, kjøttgryter, shepherd’s pie og ost.' },
-  'mack vellagret juleøl': { name: 'Mack Vellagret Juleøl', producer: 'Macks Ølbryggeri', style: 'Juleøl', abv: '4,5 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-macks-olbryggeri-mack-vellagret-juleol.png', note: 'Ekstra lang lagring; server ved 6–8 °C til pinnekjøtt, ribbe, lam, svin og koldtbord.' },
-  'uten juleøl': { name: 'UTEN Juleøl', producer: 'Aass Bryggeri', style: 'Mørk lager', abv: '0,5 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-aass-bryggeri-uten-juleol.png', note: 'Alkoholfritt juleøl laget for god julemat; vann, byggmalt og humle, server ved ca. 9 °C.' },
-  'julestjerne': { name: 'Julestjerne', producer: '7 Fjell Bryggeri', style: 'Lyst belgiskinspirert juleøl', abv: '4,7 %', volume: '0,33 l', package: 'flaske', image: 'catalog/images/b-7-fjell-bryggeri-julestjerne.png', note: 'Med koriander samt appelsin- og mandarinolje; foreslås til kalkun og juletorsk.' },
-  'brukbar-jolagåva': { name: 'Brukbar-Jolagåva', producer: 'Voss Fellesbryggeri', style: 'Jolaøl med kveik', abv: '4,7 %', volume: '0,33 l', package: 'boks', image: 'catalog/images/b-voss-fellesbryggeri-brukbar-jolagaava.png', note: 'Overgjæret med vosskveik og ufiltrert; til all julemat, best ved 6–9 °C.' }
+  'kinn julefred': { name: 'Kinn Julefred', producer: 'Kinn Bryggeri', style: 'Skotsk øl', abv: '4,7 %', volume: '0,75 l', package: 'flaske', image: 'catalog/images/b-kinn-bryggeri-julefred.png', note: 'Dagligvareversjonen med grønn etikett, laget til pinnekjøtt; passer også til ribbe.' },
+  'schous juleøl': { name: 'Schous Juleøl', producer: 'Ringnes (Schous)', style: 'Juleøl', abv: '4,5 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-ringnes-schous-schous-juleol.png', note: 'Brygget med Saaz-humle som i gamle Schous-oppskrifter; passer til all julemat.' },
+  'arendals 1839 juleøl': { name: 'Arendals 1839 Juleøl', producer: 'Arendals Bryggeri', style: 'Lyst juleøl', abv: '4,7 %', volume: '0,33 l', package: 'flaske', image: 'catalog/images/b-1839-juleol.PNG', note: 'Et godt juleøl med god rund smak som samtidig er lett drikkelig og ikke tung. Lyst øl.' },
+  'ringnes juleøl': { name: 'Ringnes Juleøl', producer: 'Ringnes', style: 'Bayer/Mørk lager', abv: '4,6 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-ringnes-ringnes-juleol.png', note: 'Til ribbe, pinnekjøtt, lutefisk og juletorsk, eller nøtter og rosiner.' },
+  'tuborg juleøl': { name: 'Tuborg Juleøl', producer: 'Ringnes (Tuborg)', style: 'Bayer/Mørk lager', abv: '4,5 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-ringnes-tuborg-tuborg-juleol.png', note: 'Brygget med engelsk lakris; til ribbe, pinnekjøtt, røkt skinke, sild, røkelaks og småkaker.' },
+  'aass bryggmesterens juleøl': { name: 'Aass Bryggmesterens Juleøl', producer: 'Aass Bryggeri', style: 'Mørk ale', abv: '4,7 %', volume: '0,33 l', package: 'boks', image: 'catalog/images/b-aass-bryggeri-aass-bryggerimesterens-juleol.png', note: 'Med havremalt, melasse, appelsin, vanilje og kanel; server ved ca. 9 °C til kraftig mat.' },
+  'frydenlund juleøl': { name: 'Frydenlund Juleøl', producer: 'Ringnes (Frydenlund)', style: 'Bayer/Mørk lager', abv: '4,5 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-ringnes-frydenlund-frydenlund-juleol.png', note: 'Brygget med lakris; passer til ribbe, pinnekjøtt, kalkun og lutefisk, eller nøtter og rosiner.' },
+  'hognabrygg rudolf brown ale': { name: 'Hognabrygg Rudolf Brown Ale', producer: 'Hogna Brygg', style: 'Brown ale', abv: '4,7 %', volume: '0,44 l', package: 'boks', image: 'catalog/images/b-hogna-brygg-rudolf.png', note: 'Hognas første juleøl; til laks, ribbe, juletorsk og riskrem. Norsk havre, ufiltrert.' },
+  'aass juleøl': { name: 'Aass Juleøl', producer: 'Aass Bryggeri', style: 'Mørk lager', abv: '4,7 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-aass-bryggeri-aass-juleol.png', note: 'Vann, byggmalt og humle; server ved ca. 9 °C til kraftige, tunge retter.' },
+  'dahls juleøl': { name: 'Dahls Juleøl', producer: 'Ringnes (Dahls)', style: 'Juleøl', abv: '4,5 %', volume: '0,33 l', package: 'flaske', image: 'catalog/images/b-ringnes-dahls-dahls-juleol.png', note: 'Til ribbe, pinnekjøtt, juletorsk og lutefisk, eller julekaker og nøtter.' },
+  '7 fjell julekos': { name: '7 Fjell Julekos', producer: '7 Fjell Bryggeri', style: 'Mørk lager', abv: '4,7 %', volume: '0,33 l', package: 'flaske', image: 'catalog/images/b-7-fjell-bryggeri-julekos.png', note: 'Brygget etter norsk juleøltradisjon; anbefales til pinnekjøtt, svineribbe og julekaker.' },
+  'hansa julebrygg ekstra vellagret': { name: 'Hansa Julebrygg Ekstra Vellagret', producer: 'Hansa Borg Bryggerier', style: 'Vellagret lager', abv: '4,7 %', volume: '0,5 l', package: 'boks', image: 'catalog/images/b-hansa-borg-bryggerier-hansa-julebrygg.jpg', note: 'Ekstra vellagret etter gamle bryggemetoder; 4–7 °C; til pinnekjøtt, ribbe, storfe, lam og vilt.' }
 };
 const normalizeCandidateKey = value => String(value || '')
   .normalize('NFD')
@@ -230,9 +234,9 @@ async function loadCandidateRows(forceRefresh = false){
       }
     }
 
-    candidateRows = Object.values(CANDIDATE_METADATA).map((meta, index) => ({
+    candidateRows = CONFIG.KANDIDATER.map((name, index) => ({
       glass: index + 1,
-      name: String(meta.name || 'Ukjent øl')
+      name: String(name)
     }));
     return candidateRows;
   })();
