@@ -210,39 +210,39 @@ main{display:flex;height:100vh;padding:26px 26px 22px;gap:22px}
   function getRevealStages(total) {
     const stages = [];
 
-    if (total >= 21) {
-      stages.push({
-        label: `Plass 21–${total}`,
-        match: item => item.rank >= 21 && item.rank <= total,
-        size: 'small'
-      });
+    // Plass 6 og nedover avsløres i jevne grupper på maks 5 (passer rutenettet med 5 kolonner).
+    // 21 øl gir: 18–21, 14–17, 10–13, 6–9 – deretter plass 5, 4, 3, 2, 1 enkeltvis.
+    const rest = total - 5;
+    if (rest > 0) {
+      const groupCount = Math.ceil(rest / 5);
+      const base = Math.floor(rest / groupCount);
+      const extra = rest % groupCount;   // de øverste gruppene får ett ekstra øl
+      let end = total;
+      for (let g = groupCount - 1; g >= 0; g--) {
+        const size = base + (g < extra ? 1 : 0);
+        const start = end - size + 1;
+        const s = start, e = end;
+        stages.push({
+          label: s === e ? `Plass ${s}` : `Plass ${s}–${e}`,
+          match: item => item.rank >= s && item.rank <= e,
+          size: 'small'
+        });
+        end = start - 1;
+      }
     }
 
-    const groupedRanges = [
-      [16, 20],
-      [11, 15],
-      [6, 10]
-    ];
-
-    groupedRanges.forEach(([start, end]) => {
-      if (start > total) return;
-      stages.push({
-        label: `Plass ${start}–${end}`,
-        match: item => item.rank >= start && item.rank <= end,
-        size: 'small'
-      });
+    [5, 4, 3, 2, 1].forEach(rank => {
+      if (rank <= total) {
+        stages.push({
+          label: `Plass ${rank}`,
+          match: item => item.rank >= rank && item.rank <= 5,
+          size: rank === 5 ? 'small' : 'large'
+        });
+      }
     });
 
-    if (total >= 5) {
-      [5, 4, 3, 2, 1].forEach(rank => {
-        if (rank <= total) {
-          stages.push({
-            label: `Plass ${rank}`,
-            match: item => item.rank >= rank && item.rank <= 5,
-            size: rank === 5 ? 'small' : 'large'
-          });
-        }
-      });
+    if (!stages.length) {
+      stages.push({ label: 'Toppliste', match: () => false, size: 'small' });
     }
 
     return stages;
