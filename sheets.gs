@@ -34,6 +34,30 @@ function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
+// ---------- Admin-innstillinger ----------
+// Lagres i Script Properties (Prosjektinnstillinger → Skriptegenskaper).
+// ADMIN_PIN må settes der manuelt – den ligger bevisst ikke i koden.
+const PROP_RESULTATER = 'RESULTATER_AAPNE';
+const PROP_LAAST = 'REGISTRERING_LAAST';
+
+function settings_() {
+  const p = PropertiesService.getScriptProperties();
+  return {
+    resultsOpen: p.getProperty(PROP_RESULTATER) === 'true',
+    locked: p.getProperty(PROP_LAAST) === 'true'
+  };
+}
+
+function handleAdmin_(d) {
+  const pin = PropertiesService.getScriptProperties().getProperty('ADMIN_PIN');
+  if (!pin) return json_({ ok: false, error: 'ADMIN_PIN er ikke satt i Skriptegenskaper' });
+  if (String(d.pin || '') !== String(pin)) return json_({ ok: false, error: 'Feil PIN' });
+  const p = PropertiesService.getScriptProperties();
+  if (typeof d.resultsOpen === 'boolean') p.setProperty(PROP_RESULTATER, String(d.resultsOpen));
+  if (typeof d.locked === 'boolean') p.setProperty(PROP_LAAST, String(d.locked));
+  return json_({ ok: true, settings: settings_() });
+}
+
 function svarArk_() {
   return sheet_(SVAR, ['Tidspunkt', 'DeltagerId', 'Navn', 'Øl', 'Farge', 'Aroma', 'Smak', 'Ettersmak', 'Score']);
 }
@@ -42,6 +66,13 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     const action = String(d.action || 'score');
+
+    if (action === 'admin') return handleAdmin_(d);
+
+    // Når admin har låst, avvises all registrering (både stemmer og glass).
+    if (settings_().locked) {
+      return json_({ ok: false, locked: true, error: 'Registreringen er låst' });
+    }
 
     if (action === 'registerGlass') {
       const beer = Number(d.beer);
@@ -113,6 +144,9 @@ function doPost(e) {
 
 function doGet(e) {
   const action = (e.parameter || {}).action;
+
+  if (action === 'settings') return json_(settings_());
+
   const rows = svarArk_().getDataRange().getValues().slice(1)
     .filter(r => r[1] !== '')
     .map(r => ({ id: String(r[1]), name: r[2], beer: Number(r[3]), s: r.slice(4, 8).map(Number) }));
@@ -160,5 +194,5 @@ function doGet(e) {
     };
   });
 
-  return json_({ rows: enrichedRows, names: names, glasses: glasses });
+  return json_({ rows: enrichedRows, names: names, glasses: glasses, settings: settings_() });
 }

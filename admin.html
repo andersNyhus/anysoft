@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Juleøltest – Admin</title>
+<style>
+:root {
+  --bg:#0d1513;
+  --bg2:#1a1e1c;
+  --line:#32463f;
+  --text:#f3ebdf;
+  --muted:#bdc7bb;
+  --gold:#e4c163;
+  --ok:#5fb37f;
+  --warn:#e07a6e;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at top,#1c2d2a 0%, var(--bg) 44%, var(--bg2) 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{padding:24px 16px}
+main{width:min(620px,100%);margin:0 auto;background:rgba(24,30,28,.82);border:1px solid var(--line);border-radius:24px;padding:24px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+h1{margin:0;font-size:clamp(1.5rem,5vw,2.2rem);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.back{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.85rem;font-weight:700}
+p{color:var(--muted);margin:0 0 14px;line-height:1.45}
+label{display:block;font-weight:700;margin-bottom:6px}
+input{width:100%;font-size:1.1rem;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#17231f;color:var(--text);margin-bottom:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:14px 16px;font-weight:800;width:100%}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:linear-gradient(180deg,#f0d07b 0%, #d7aa3d 100%);color:#1a150f}
+.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}
+.danger{background:#7a2a24;color:#fff;border:1px solid #a8443b}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;background:rgba(23,35,31,.6)}
+.card h2{margin:0 0 4px;font-size:1.1rem}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:800;margin:6px 0 12px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.status.on .dot{background:var(--ok)}
+.status.warn .dot{background:var(--warn)}
+.msg{min-height:1.4em;font-size:.9rem;color:var(--muted);margin-top:4px}
+.msg.error{color:var(--warn)}
+.logout{margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Admin</h1>
+    <a class="back" href="jt.html">Meny</a>
+  </div>
+
+  <!-- Innlogging -->
+  <section id="login">
+    <p>Skriv inn admin-PIN for å endre innstillinger for testen.</p>
+    <label for="pin">PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    <button id="loginBtn" class="primary" type="button">Logg inn</button>
+    <div class="msg" id="loginMsg"></div>
+  </section>
+
+  <!-- Innstillinger -->
+  <section id="panel" hidden>
+    <div class="card">
+      <h2>Resultater for deltagerne</h2>
+      <p>Når resultatene er åpne, får alle en knapp på skjemasiden som går til resultatsiden.</p>
+      <div class="status" id="resultsStatus"><span class="dot"></span><span></span></div>
+      <button id="resultsBtn" class="primary" type="button"></button>
+    </div>
+
+    <div class="card">
+      <h2>Lås registrering</h2>
+      <p>Fryser all registrering: ingen kan lagre eller endre stemmer, og glass kan ikke registreres.</p>
+      <div class="status" id="lockStatus"><span class="dot"></span><span></span></div>
+      <button id="lockBtn" class="danger" type="button"></button>
+    </div>
+
+    <div class="msg" id="panelMsg"></div>
+    <button id="logoutBtn" class="secondary logout" type="button">Logg ut</button>
+  </section>
+</main>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyiD8O0eVQuYBw5e6SKdqFDAQ_Sgi2WvlubYIXv8BYiZYgKoumlojK_wdPojEntVUp-/exec';
+const $ = s => document.querySelector(s);
+const PIN_KEY = 'jot_admin_pin';
+let pin = '';
+let settings = { resultsOpen: false, locked: false };
+
+function getStoredPin(){ try { return sessionStorage.getItem(PIN_KEY) || ''; } catch(e){ return ''; } }
+function storePin(v){ try { v ? sessionStorage.setItem(PIN_KEY, v) : sessionStorage.removeItem(PIN_KEY); } catch(e){} }
+
+// Sender en admin-forespørsel. Uten endringer brukes den bare til å sjekke PIN og hente status.
+async function admin(changes = {}){
+  const r = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action: 'admin', pin }, changes))
+  });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Ukjent feil');
+  settings = j.settings;
+  return settings;
+}
+
+function render(){
+  const rs = $('#resultsStatus');
+  rs.classList.toggle('on', settings.resultsOpen);
+  rs.lastElementChild.textContent = settings.resultsOpen ? 'Åpne – deltagerne ser resultatene' : 'Skjult';
+  $('#resultsBtn').textContent = settings.resultsOpen ? 'Skjul resultatene igjen' : 'Åpne resultatene';
+  $('#resultsBtn').className = settings.resultsOpen ? 'secondary' : 'primary';
+
+  const ls = $('#lockStatus');
+  ls.classList.toggle('warn', settings.locked);
+  ls.lastElementChild.textContent = settings.locked ? 'Låst – ingen endringer tillates' : 'Åpen for registrering';
+  $('#lockBtn').textContent = settings.locked ? 'Lås opp registreringen' : 'Lås all registrering';
+  $('#lockBtn').className = settings.locked ? 'secondary' : 'danger';
+}
+
+function showPanel(){ $('#login').hidden = true; $('#panel').hidden = false; render(); }
+function showLogin(msg = ''){
+  $('#panel').hidden = true; $('#login').hidden = false;
+  $('#loginMsg').textContent = msg; $('#loginMsg').classList.toggle('error', !!msg);
+  $('#pin').value = ''; $('#pin').focus();
+}
+
+async function login(value){
+  pin = value;
+  $('#loginBtn').disabled = true; $('#loginMsg').classList.remove('error'); $('#loginMsg').textContent = 'Sjekker …';
+  try {
+    await admin();
+    storePin(pin);
+    showPanel();
+  } catch(e){
+    storePin(''); pin = '';
+    showLogin(e.message === 'Feil PIN' ? 'Feil PIN' : 'Kunne ikke logge inn: ' + e.message);
+  } finally {
+    $('#loginBtn').disabled = false;
+  }
+}
+
+async function change(changes, okText){
+  const btns = [$('#resultsBtn'), $('#lockBtn')];
+  btns.forEach(b => b.disabled = true);
+  $('#panelMsg').classList.remove('error'); $('#panelMsg').textContent = 'Lagrer …';
+  try {
+    await admin(changes);
+    render();
+    $('#panelMsg').textContent = okText;
+  } catch(e){
+    if (e.message === 'Feil PIN') { storePin(''); return showLogin('PIN er endret – logg inn på nytt.'); }
+    $('#panelMsg').classList.add('error'); $('#panelMsg').textContent = 'Feil: ' + e.message;
+  } finally {
+    btns.forEach(b => b.disabled = false);
+  }
+}
+
+$('#loginBtn').onclick = () => { const v = $('#pin').value.trim(); if (v) login(v); };
+$('#pin').onkeydown = e => { if (e.key === 'Enter') $('#loginBtn').click(); };
+$('#resultsBtn').onclick = () => {
+  const open = !settings.resultsOpen;
+  change({ resultsOpen: open }, open ? 'Resultatene er åpnet. Knappen dukker opp i skjemaet innen ca. 20 sekunder.' : 'Resultatene er skjult igjen.');
+};
+$('#lockBtn').onclick = () => {
+  const lock = !settings.locked;
+  if (lock && !confirm('Låse all registrering? Ingen kan da lagre eller endre stemmer.')) return;
+  change({ locked: lock }, lock ? 'All registrering er låst.' : 'Registreringen er åpnet igjen.');
+};
+$('#logoutBtn').onclick = () => { storePin(''); pin = ''; showLogin(); };
+
+const saved = getStoredPin();
+if (saved) login(saved); else showLogin();
+</script>
+</body>
+</html>

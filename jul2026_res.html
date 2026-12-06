@@ -22,16 +22,16 @@ body { padding: 16px; }
 button, a { font: inherit; }
 button { color: inherit; }
 .shell { width: min(100%, 560px); margin: 0 auto; }
-.topbar { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+.topbar { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 20px; }
+[hidden] { display: none !important; }
 .nav-link { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); text-decoration: none; font-size: .9rem; font-weight: 700; }
 .nav-link.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
 .heading { margin: 0; font-size: 1.8rem; line-height: 1.15; }
 .greeting { min-height: 24px; margin: 6px 0 18px; color: var(--muted); }
 .controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; flex: 1; padding: 4px; gap: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.tab, .refresh { min-height: 42px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 750; cursor: pointer; }
+.tab { min-height: 42px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 750; cursor: pointer; }
 .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
-.refresh { flex: 0 0 auto; padding: 0 12px; border: 1px solid var(--line); color: var(--text); }
 .list-caption { margin: 10px 2px; color: var(--muted); font-size: .85rem; }
 .rank-list { display: flex; flex-direction: column; gap: 8px; }
 .result-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 68px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; cursor: pointer; }
@@ -79,17 +79,15 @@ dialog::backdrop { background: rgba(0,0,0,.72); }
 <body>
 <main class="shell">
   <nav class="topbar" aria-label="Navigasjon">
-    <a class="nav-link" href="jt.html">Meny</a>
     <a class="nav-link primary" href="jul2026.html">Skjema</a>
   </nav>
   <h1 class="heading">Resultater</h1>
   <p class="greeting" id="greeting"></p>
-  <div class="controls">
+  <div class="controls" id="controls" hidden>
     <div class="tabs" role="tablist" aria-label="Resultatlister">
       <button class="tab" id="mineTab" type="button" role="tab" aria-selected="true">Mine favoritter</button>
       <button class="tab" id="overallTab" type="button" role="tab" aria-selected="false">Samlet</button>
     </div>
-    <button class="refresh" id="refresh" type="button">Oppdater</button>
   </div>
   <p class="list-caption" id="listCaption"></p>
   <section class="rank-list" id="rankList" aria-live="polite"></section>
@@ -304,25 +302,30 @@ function openDetails(beerNumber) {
 
 async function loadData() {
   const updated = document.getElementById('updated');
-  const refresh = document.getElementById('refresh');
-  refresh.disabled = true;
   updated.textContent = 'Henter resultater …';
   try {
     const [data] = await Promise.all([fetchResults(), fetchCatalog()]);
+    // Resultatene vises først når admin har åpnet dem (admin.html).
+    if (!data.settings || !data.settings.resultsOpen) {
+      document.getElementById('controls').hidden = true;
+      document.getElementById('listCaption').textContent = '';
+      document.getElementById('greeting').textContent = currentUser ? `Hei, ${currentUser.name || 'deltaker'}` : '';
+      rankList.innerHTML = '<p class="empty">Resultatene er ikke klare ennå. Fullfør vurderingene dine i skjemaet – du får en knapp dit når resultatene åpnes. 🎄</p>';
+      updated.textContent = '';
+      return;
+    }
+    document.getElementById('controls').hidden = false;
     beerResults = buildBeerResults(data);
     renderList();
-    updated.textContent = `Oppdatert ${new Date().toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}`;
+    updated.textContent = '';
   } catch (error) {
-    updated.textContent = 'Kunne ikke hente resultater. Prøv igjen.';
+    updated.textContent = 'Kunne ikke hente resultater. Last inn siden på nytt.';
     rankList.innerHTML = '<p class="error">Kontroller nettforbindelsen og prøv på nytt.</p>';
-  } finally {
-    refresh.disabled = false;
   }
 }
 
 document.getElementById('mineTab').addEventListener('click', () => { activeList = 'mine'; renderList(); });
 document.getElementById('overallTab').addEventListener('click', () => { activeList = 'overall'; renderList(); });
-document.getElementById('refresh').addEventListener('click', loadData);
 detailDialog.addEventListener('click', event => { if (event.target === detailDialog) detailDialog.close(); });
 loadData();
 </script>

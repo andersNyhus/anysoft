@@ -70,9 +70,15 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px}
 .banner{background:#3a2a10;border:1px solid #6b5220;color:#f0d9a0;border-radius:10px;padding:8px 12px;font-size:.85rem;margin-bottom:8px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
+#adminBar{max-width:520px;margin:0 auto;padding:16px 16px 0}
+#adminBar:empty{display:none}
+#adminBar + main{padding-top:4px}
+.results-link{display:block;width:100%;padding:15px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:1.1rem;text-align:center;text-decoration:none;margin-bottom:8px}
+.locked-note{background:#3a1f1c;border:1px solid #6b2f29;color:#f3c7c2;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:8px}
 </style>
 </head>
 <body>
+<div id="adminBar"></div>
 <main id="app"></main>
 <div id="toast"></div>
 <script>
@@ -142,6 +148,33 @@ let mine = {};          // { ølnr: [4 poeng] }
 let listMode = 'form';
 let candidateRows = [];
 let candidateRowsPromise = null;
+
+// ---------- Admin-status (settes fra admin.html) ----------
+let settings = { resultsOpen: false, locked: false };
+function renderAdminBar(){
+  const bar = $('#adminBar');
+  bar.innerHTML =
+    (settings.resultsOpen ? '<a class="results-link" href="jul2026_res.html">🏆 Se resultatene</a>' : '') +
+    (settings.locked ? '<div class="locked-note">🔒 Registreringen er stengt – svar kan ikke lenger endres.</div>' : '');
+  const save = $('#save');
+  if (save && settings.locked) save.disabled = true;
+}
+async function loadSettings(){
+  if (DEMO) return;
+  try {
+    const u = new URL(CONFIG.SCRIPT_URL);
+    u.searchParams.set('action', 'settings');
+    u.searchParams.set('t', Date.now());
+    const s = await (await fetch(u)).json();
+    const next = { resultsOpen: !!s.resultsOpen, locked: !!s.locked };
+    if (next.resultsOpen !== settings.resultsOpen || next.locked !== settings.locked) {
+      settings = next;
+      renderAdminBar();
+    }
+  } catch(e) { /* prøver igjen ved neste runde */ }
+}
+loadSettings();
+setInterval(loadSettings, 20000);
 
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('show'), 1800); }
 function show(html){ $('#app').innerHTML = (DEMO ? '<div class="banner">Demomodus – svar lagres bare på denne enheten.</div>' : '') + html; window.scrollTo(0,0); }
@@ -392,7 +425,7 @@ function viewRate(n){
   const upd = () => {
     const ok = cur.every(v => v > 0);
     $('#sum').textContent = ok ? score(cur).toFixed(1) : '–';
-    $('#save').disabled = !ok;
+    $('#save').disabled = !ok || settings.locked;
   };
   document.querySelectorAll('.scale').forEach(sc => sc.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -403,11 +436,19 @@ function viewRate(n){
   $('#back').onclick = viewList;
   $('#save').onclick = async () => {
     const u = store.get('jot_user'); const btn = $('#save');
+    if (settings.locked) { toast('Registreringen er stengt'); return; }
     btn.disabled = true; btn.textContent = 'Lagrer…';
     try {
       await api('save', { id: u.id, name: u.name, beer: n, scores: cur });
       mine[n] = cur.slice(); toast(`Øl ${n} lagret 🍻`); viewList();
-    } catch(e){ btn.disabled = false; btn.textContent = 'Prøv igjen'; toast('Lagring feilet – sjekk nettet'); }
+    } catch(e){
+      if (/låst/i.test(e.message)) {
+        settings.locked = true; renderAdminBar();
+        btn.textContent = 'Stengt'; toast('Registreringen er stengt');
+      } else {
+        btn.disabled = false; btn.textContent = 'Prøv igjen'; toast('Lagring feilet – sjekk nettet');
+      }
+    }
   };
   upd();
 }

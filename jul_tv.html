@@ -160,7 +160,7 @@ function bottleSVG(){
     <rect x="22" y="130" width="7" height="140" rx="3.5" fill="url(#${id}h)"/>
     <rect x="21" y="176" width="58" height="62" rx="5" fill="#f4ead6" stroke="var(--gold-soft)" stroke-width="1.5"/>
     <rect x="25" y="180" width="50" height="54" rx="3" fill="none" stroke="#b8964a" stroke-width=".8"/>
-    <text class="lbl" x="50" y="205" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="900" font-size="18" fill="#7a1f1f">0</text>
+    <text class="lbl" x="50" y="208" text-anchor="middle" dominant-baseline="central" font-family="Playfair Display,Georgia,serif" font-weight="900" font-size="44" style="font-variant-numeric:lining-nums" fill="#7a1f1f">0</text>
     <path d="M37 22 L63 22 L65 11 L61 6 L39 6 L35 11 Z" fill="var(--gold)" stroke="#8a6a26" stroke-width="1"/>
     <path d="M38 11 L62 11" stroke="#8a6a26" stroke-width="1"/>
   </svg>`;
@@ -205,7 +205,10 @@ function render(rows){
       }
       const a = agg.get(k), n = Math.min(a.beers.size, CONFIG.ANTALL_OL);
       p.el.querySelector('.name').textContent = a.name;
-      p.el.querySelector('.lbl').textContent = n;
+      const lbl = p.el.querySelector('.lbl');
+      lbl.textContent = n;
+      // Fyll etiketten (indre ramme ca. 50 × 54): ett siffer kan være større enn to.
+      lbl.setAttribute('font-size', n >= 10 ? 36 : 44);
       p.el.classList.toggle('done', n >= CONFIG.ANTALL_OL);
       const drop = (BOTTOM - TOP) * (n / CONFIG.ANTALL_OL);
       requestAnimationFrame(() => requestAnimationFrame(() => {
